@@ -7,6 +7,13 @@
 <meta name="description" content="Cà phê Di Sản và Lạc Hồng của Bamboo Legacy Kafe. Nguyên hạt, bột xay, 5 gói xay sẵn và phin giấy. Ship toàn quốc, có COD.">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+(function(){var r=document.documentElement;
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+if(!('IntersectionObserver' in window))return;
+r.classList.add('js');
+setTimeout(function(){if(!window.__bl)r.classList.add('show-all')},3500);})();
+</script>
 <style>
   :root{
     --green:#2f4a2c;
@@ -22,13 +29,15 @@
   img{max-width:100%;display:block}
   a{color:inherit}
   .wrap{max-width:960px;margin:0 auto;padding:0 20px}
-  header{background:var(--green);color:var(--cream);padding:14px 0}
+  header{background:var(--green);color:var(--cream);padding:14px 0;position:sticky;top:0;z-index:20;transition:box-shadow .4s ease,padding .4s ease}
+  header.scrolled{box-shadow:0 6px 22px rgba(0,0,0,.28);padding:9px 0}
   header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .brand{display:flex;align-items:center;gap:12px;font-weight:bold;letter-spacing:.04em;line-height:1.25}
   .brand img{width:46px;height:auto;flex:none}
   .brand small{display:block;font-weight:normal;font-size:12px;opacity:.8;letter-spacing:.08em}
   .btn{display:inline-block;background:var(--brown);color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold;font-family:Arial,Helvetica,sans-serif;font-size:15px}
-  .btn:hover{background:#4f1d11}
+  .btn{transition:background .25s ease,translate .25s ease,box-shadow .25s ease}
+  .btn:hover{background:#4f1d11;translate:0 -2px;box-shadow:0 6px 14px rgba(0,0,0,.2)}
   .btn.light{background:var(--cream);color:var(--green)}
   .btn.light:hover{background:#fff}
   .hero{background:var(--kraft);padding:40px 0}
@@ -36,7 +45,7 @@
   .hero h1{font-size:44px;line-height:1.15;color:var(--brown);letter-spacing:.02em}
   .hero .tag{font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--green)}
   .hero p{margin:14px 0 22px;font-size:18px}
-  .hero img{border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .hero img{border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:100%;max-width:420px;aspect-ratio:3/4;height:auto;object-fit:cover;margin:0 auto}
   section{padding:48px 0}
   h2{font-size:30px;color:var(--green);margin-bottom:10px}
   .lead{opacity:.85;margin-bottom:26px}
@@ -51,15 +60,17 @@
   .video-item h3{color:var(--brown);font-size:22px;margin-bottom:4px}
   .video-item>p:not(.video-link){opacity:.85;margin-bottom:16px;font-size:16px}
   .card .how{display:block;margin-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:var(--green);font-weight:bold}
-  .video-item{scroll-margin-top:16px}
+  [id]{scroll-margin-top:84px}
   .video-box{max-width:360px;margin:0 auto;aspect-ratio:9/16;background:#000;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.2)}
   .video-box iframe{width:100%;height:100%;border:0;display:block}
   .video-link{text-align:center;margin-top:14px;font-family:Arial,Helvetica,sans-serif;font-size:14px}
   .video-link a{color:var(--green)}
-  .gallery{display:grid;gap:16px}
+  .gallery{display:grid;gap:16px;grid-template-columns:repeat(2,1fr);max-width:720px;margin:0 auto}
   .gallery figure{background:#fff;border:1px solid #e8dcc0;border-radius:16px;overflow:hidden}
-  .gallery img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+  .gallery img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
   .gallery figcaption{padding:12px 16px;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:var(--green)}
+  .gallery.reviews img{aspect-ratio:4/5}
+  .gallery.reviews{max-width:760px}
   .story{background:var(--green);color:var(--cream);padding:56px 0}
   .story-card{max-width:760px;margin:0 auto;text-align:center;border:1px solid rgba(216,195,160,.45);border-radius:22px;padding:44px 28px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(0,0,0,.12))}
   .story-kicker{font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--kraft);margin-bottom:16px}
@@ -100,11 +111,40 @@
     .cards{grid-template-columns:repeat(3,1fr)}
     .steps{grid-template-columns:repeat(3,1fr)}
     .videos{grid-template-columns:1fr 1fr;align-items:start}
-    .gallery{grid-template-columns:1.4fr 1fr;align-items:start}
+  }
+  /* ===== Hiệu ứng mượt khi cuộn ===== */
+  .progress{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--kraft);transform-origin:0 50%;transform:scaleX(0);z-index:40;pointer-events:none}
+  .card{transition:translate .4s ease,box-shadow .4s ease}
+  .card:hover{translate:0 -5px;box-shadow:0 14px 30px rgba(34,54,32,.14)}
+  .card img{transition:transform .8s cubic-bezier(.2,.65,.2,1)}
+  .card:hover img{transform:scale(1.035)}
+  .gallery figure{transition:translate .4s ease,box-shadow .4s ease}
+  .gallery figure:hover{translate:0 -5px;box-shadow:0 14px 30px rgba(34,54,32,.14)}
+  h2::after{content:"";display:block;height:2px;width:56px;background:var(--kraft);margin-top:10px;transition:width 1s cubic-bezier(.2,.65,.2,1) .25s}
+  .story h2::after{display:none}
+  .cta h2::after{margin-left:auto;margin-right:auto}
+  .hero img{animation:floaty 9s ease-in-out infinite}
+  @keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -8px}}
+  .float-zalo{animation:pulse 3.2s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 0 rgba(106,42,26,.45)}70%,100%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 16px rgba(106,42,26,0)}}
+  .js .reveal{opacity:0;transform:translateY(26px);transition:opacity 1s cubic-bezier(.2,.65,.2,1),transform 1s cubic-bezier(.2,.65,.2,1),translate .4s ease,box-shadow .4s ease,background .25s ease;transition-delay:var(--d,0s)}
+  .js .reveal.in{opacity:1;transform:none}
+  .js .reveal.done{transition-delay:0s}
+  .js h2.reveal::after{width:0}
+  .js h2.reveal.in::after{width:56px}
+  .js .split .w{display:inline-block;opacity:0;transform:translateY(.55em);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.65,.2,1);transition-delay:calc(var(--i,0)*55ms + var(--d,0s))}
+  .js .split.in .w{opacity:1;transform:none}
+  .js .split.chars .w{transform:translateY(.7em) rotate(2deg);transition-delay:calc(var(--i,0)*90ms + .15s)}
+  .js .split.chars.in .w{transform:none}
+  .js.show-all .reveal,.js.show-all .split .w{opacity:1!important;transform:none!important}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
   }
 </style>
 </head>
 <body>
+<div class="progress" id="progress" aria-hidden="true"></div>
 
 <header>
   <div class="wrap">
@@ -124,7 +164,7 @@
       <p>Cà phê của Bamboo Legacy Kafe, gồm hai dòng Di Sản và Lạc Hồng. Mỗi tách cà phê là một điểm chạm để nhớ về cội nguồn, bản sắc và một hành trình sống có ý nghĩa hơn.</p>
       <a class="btn" href="#di-san">Dòng Di Sản</a> <a class="btn light" style="background:#fff" href="#lac-hong">Dòng Lạc Hồng</a>
     </div>
-    <img src="goi-di-san.jpg" alt="Gói cà phê rang xay Di Sản của Bamboo Legacy Kafe">
+    <img src="tui-250g.jpg" alt="Túi cà phê rang xay Di Sản của Bamboo Legacy Kafe, giấy kraft in logo ngôi sao vàng" width="1000" height="1333" fetchpriority="high">
   </div>
 </div>
 
@@ -148,7 +188,7 @@
 <section id="san-pham">
   <div class="wrap">
     <h2 class="line-title" id="di-san">Dòng Di Sản</h2>
-    <p class="lead">Điểm chạm chuyển niệm văn hóa Yên Tử. Cà phê hằng ngày, đậm đà và cân bằng.</p>
+    <p class="lead">Điểm chạm văn hóa Yên Tử. Cà phê hằng ngày, đậm đà và cân bằng.</p>
     <table class="specs">
       <tr><th>Thành phần</th><td>70% Robusta, 30% Moka</td></tr>
       <tr><th>Hương thơm</th><td>Đậm đà, cân bằng</td></tr>
@@ -158,7 +198,7 @@
     </table>
     <div class="cards">
       <div class="card">
-        <img src="tui-di-san.jpg" alt="Túi cà phê rang xay Di Sản 250g">
+        <img src="tui-250g.jpg" alt="Túi cà phê rang xay Di Sản 250g, 70% Robusta 30% Moka" loading="lazy" decoding="async">
         <div class="meta">Túi 250g</div>
         <h3>Nguyên hạt hoặc bột xay</h3>
         <p>Chọn nguyên hạt để tự xay, hoặc bột xay sẵn để pha ngay bằng phin.</p>
@@ -167,7 +207,7 @@
         <a class="how" href="#pha-bot-xay">Xem cách pha ›</a>
       </div>
       <div class="card">
-        <img src="goi-le-di-san.jpg" alt="Đổ gói lẻ cà phê Di Sản xay sẵn vào phin">
+        <img src="tui-5-ly.jpg" alt="Túi 5 ly cà phê Di Sản, đổ một gói xay sẵn vào phin pha một ly" loading="lazy" decoding="async">
         <div class="meta">Túi 5 ly</div>
         <h3>5 gói xay sẵn x 20g</h3>
         <p>Mỗi gói đổ vào phin là pha đúng 1 ly, 5 gói là 5 ly. Tiện mang đi làm, đi chơi, đi công tác.</p>
@@ -176,7 +216,7 @@
         <a class="how" href="#pha-goi-nho">Xem cách pha ›</a>
       </div>
       <div class="card">
-        <img src="phin-giay-di-san.jpg" alt="Hộp cà phê phin giấy Di Sản">
+        <img src="phin-giay-di-san.jpg" alt="Hộp cà phê phin giấy Di Sản" loading="lazy" decoding="async">
         <div class="meta">Phin giấy</div>
         <h3>Cà phê phin giấy</h3>
         <p>Treo phin lên ly, chế nước nóng và chờ nhỏ giọt, không cần dụng cụ. Mỗi gói 12g.</p>
@@ -197,7 +237,7 @@
     </table>
     <div class="cards">
       <div class="card">
-        <img src="tui-lac-hong-250g.jpg" alt="Túi cà phê rang xay Lạc Hồng 250g">
+        <img src="tui-lac-hong-250g.jpg" alt="Túi cà phê rang xay Lạc Hồng 250g" loading="lazy" decoding="async">
         <div class="meta">Túi 250g</div>
         <h3>Nguyên hạt hoặc bột xay</h3>
         <p>Chọn nguyên hạt để tự xay, hoặc bột xay sẵn để pha ngay.</p>
@@ -205,7 +245,7 @@
         <a class="btn" href="https://zalo.me/0394895371">Nhắn Zalo đặt</a>
       </div>
       <div class="card">
-        <img src="goi-le-lac-hong.jpg" alt="Gói lẻ cà phê Lạc Hồng xay sẵn đổ vào phin">
+        <img src="goi-le-lac-hong.jpg" alt="Gói lẻ cà phê Lạc Hồng xay sẵn đổ vào phin" loading="lazy" decoding="async">
         <div class="meta">Túi 5 ly</div>
         <h3>5 gói xay sẵn x 20g</h3>
         <p>Mỗi gói đổ vào phin là pha đúng 1 ly, 5 gói là 5 ly.</p>
@@ -213,7 +253,7 @@
         <a class="btn" href="https://zalo.me/0394895371">Nhắn Zalo đặt</a>
       </div>
       <div class="card">
-        <img src="phin-giay-lac-hong.jpg" alt="Hộp cà phê phin giấy Lạc Hồng">
+        <img src="phin-giay-lac-hong.jpg" alt="Hộp cà phê phin giấy Lạc Hồng" loading="lazy" decoding="async">
         <div class="meta">Phin giấy</div>
         <h3>Cà phê phin giấy</h3>
         <p>Treo phin lên ly, chế nước nóng và chờ nhỏ giọt. Mỗi gói 12g.</p>
@@ -224,10 +264,10 @@
     <h3 class="line-title">Combo hộp quà</h3>
     <div class="cards">
       <div class="card">
-        <img src="hop-qua-combo.jpg" alt="Hộp quà xanh Di Sản gồm cà phê rang xay, phin và hạt macca Langfarm">
+        <img src="combo-499.jpg" alt="Hộp quà xanh có quai xách gồm cà phê Di Sản, macca và phin" loading="lazy" decoding="async">
         <div class="meta">Quà tặng</div>
         <h3>Hộp quà Di Sản</h3>
-        <p>Hộp xanh có quai xách: túi cà phê Di Sản rang xay 250g, phin Bamboo và hũ hạt macca Langfarm 200g, kèm thiệp cảm ơn và story card.</p>
+        <p>Hộp xanh có quai xách gồm: túi cà phê Di Sản 250g, 1 hộp macca 200g, 1 bộ phin, 1 bộ dụng cụ pha chế, kèm thiệp cảm ơn và story card.</p>
         <div class="price">499.000đ / hộp</div>
         <a class="btn" href="https://zalo.me/0394895371">Nhắn Zalo đặt</a>
       </div>
@@ -267,12 +307,29 @@
     <p class="lead">Bao bì giấy kraft in tranh Yên Tử, mang tinh thần của một dòng cà phê di sản.</p>
     <div class="gallery">
       <figure>
-        <img src="hai-goi-di-san.jpg" alt="Hai gói cà phê Di Sản cùng hạt cà phê rang">
-        <figcaption>Gói lẻ Di Sản: mỗi gói pha 1 ly</figcaption>
+        <img src="set-di-san-phin.jpg" alt="Bộ quà Cà phê Di Sản kèm phin pha màu đỏ trong hộp xanh rêu" loading="lazy" decoding="async">
+        <figcaption>Cà phê Di Sản + phin pha</figcaption>
       </figure>
       <figure>
-        <img src="bo-qua-di-san.jpg" alt="Hộp quà Cà phê Di Sản kèm phin pha Bamboo" style="height:auto;aspect-ratio:2/3">
-        <figcaption>Cà phê Di Sản + phin pha</figcaption>
+        <img src="tui-5-ly.jpg" alt="Đổ gói xay sẵn Di Sản vào phin pha một ly" loading="lazy" decoding="async">
+        <figcaption>Túi 5 ly: mỗi gói đổ vào phin pha đúng 1 ly</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Khách hàng nói gì</h2>
+    <p class="lead">Những tin nhắn thật khách gửi cho Bamboo sau khi dùng thử.</p>
+    <div class="gallery reviews">
+      <figure>
+        <img src="khach-lac-hong.jpg" alt="Tin nhắn khách khen cà phê Lạc Hồng Arabica Cầu Đất uống êm, không chua, thơm như cà phê xưa" loading="lazy" decoding="async">
+        <figcaption>Khách dùng dòng Lạc Hồng: Arabica Cầu Đất nguyên chất</figcaption>
+      </figure>
+      <figure>
+        <img src="khach-di-san.jpg" alt="Tin nhắn khách khen cà phê Di Sản pha cà phê sữa đúng vị ngày xưa, êm đằm, không gắt" loading="lazy" decoding="async">
+        <figcaption>Khách dùng dòng Di Sản: pha cà phê sữa vị ngày xưa</figcaption>
       </figure>
     </div>
   </div>
@@ -337,6 +394,75 @@
 </footer>
 
 <a class="btn float-zalo" href="https://zalo.me/0394895371">Nhắn Zalo</a>
+
+<script>
+(function(){
+  var d=document,root=d.documentElement;
+  if(!root.classList.contains('js')){return}
+  var q=function(s){return [].slice.call(d.querySelectorAll(s))};
+
+  /* chia chữ để chạy từng chữ / từng từ */
+  function split(el,mode){
+    var i=0,frag=d.createDocumentFragment();
+    function word(t){var s=d.createElement('span');s.className='w';s.style.setProperty('--i',i++);s.textContent=t;return s}
+    if(mode==='chars'){
+      var t=el.textContent.trim();el.setAttribute('aria-label',t);el.textContent='';
+      Array.from(t).forEach(function(c){
+        if(c===' '){frag.appendChild(d.createTextNode(' '));return}
+        var s=word(c);s.setAttribute('aria-hidden','true');frag.appendChild(s);
+      });
+      el.classList.add('chars');
+    }else{
+      [].slice.call(el.childNodes).forEach(function(n){
+        if(n.nodeType===3){
+          n.textContent.split(/(\s+)/).forEach(function(p){
+            if(!p)return;
+            if(/^\s+$/.test(p)){frag.appendChild(d.createTextNode(' '))}else{frag.appendChild(word(p))}
+          });
+        }else if(n.nodeType===1){n.classList.add('w');n.style.setProperty('--i',i++);frag.appendChild(n)}
+      });
+    }
+    el.textContent='';el.appendChild(frag);el.classList.add('split');
+  }
+  q('.hero h1').forEach(function(e){split(e,'chars')});
+  q('.story h2,.story .story-answer,.story .quote,.story .quote-sub').forEach(function(e){split(e,'words')});
+
+  /* các khối hiện dần khi cuộn tới */
+  q('.hero .tag,.hero p,.hero .btn,.hero img,section h2,h3.line-title,.lead,.specs,.card,.steps li,.video-item,.gallery figure,details,.note,.story-kicker,.story-sep,.story .btn,.cta p,.cta .btn,.story p')
+    .forEach(function(e){if(!e.classList.contains('split'))e.classList.add('reveal')});
+  q('.story h2').forEach(function(e){e.classList.remove('reveal')});
+  q('.reveal').forEach(function(e){
+    var sib=[].slice.call(e.parentNode.children).filter(function(x){return x.classList.contains('reveal')});
+    var k=sib.indexOf(e);
+    if(!e.style.getPropertyValue('--d'))e.style.setProperty('--d',Math.min(k,4)*0.12+'s');
+  });
+  /* chữ trong khối story chờ nhau theo thứ tự */
+  q('.story .split').forEach(function(e,idx){e.style.setProperty('--d',(idx*0.12)+'s')});
+
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(!en.isIntersecting)return;
+      var el=en.target;el.classList.add('in');io.unobserve(el);
+      setTimeout(function(){el.classList.add('done')},1800);
+    });
+  },{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  q('.reveal,.split').forEach(function(e){io.observe(e)});
+
+  /* thanh tiến độ + đổ bóng header khi cuộn */
+  var bar=d.getElementById('progress'),hd=d.querySelector('header'),tick=false;
+  function onScroll(){
+    if(tick)return;tick=true;
+    requestAnimationFrame(function(){
+      var h=root.scrollHeight-root.clientHeight,y=window.pageYOffset||root.scrollTop;
+      bar.style.transform='scaleX('+(h>0?Math.min(y/h,1):0)+')';
+      hd.classList.toggle('scrolled',y>12);
+      tick=false;
+    });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  window.__bl=true;
+})();
+</script>
 
 </body>
 </html>
